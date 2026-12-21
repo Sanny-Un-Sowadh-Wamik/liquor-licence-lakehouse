@@ -42,3 +42,7 @@ package = false
 cache_dir = "~/.cache/p01-mypy"
 python_version = "3.12"
 ignore_missing_imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"src/liquor_lakehouse/gold.py" = ["E501"]  # long SQL strings
+"src/liquor_lakehouse/contract.py" = ["E501"]  # long documentation strings

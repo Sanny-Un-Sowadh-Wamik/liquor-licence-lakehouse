@@ -9,6 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from .bronze import ingest_month
+from .gold import write_gold
 from .silver import write_silver
 
 DATA = Path("data")
@@ -35,11 +36,14 @@ def run_all(data: Path = DATA, workers: int = 4) -> list[dict]:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["ingest", "ingest-all"])
+    p.add_argument("command", choices=["ingest", "ingest-all", "gold"])
     p.add_argument("--month", help="YYYY-MM (ingest only)")
     p.add_argument("--data", default=str(DATA))
     a = p.parse_args()
-    if a.command == "ingest":
+    if a.command == "gold":
+        data = Path(a.data)
+        print(json.dumps(write_gold(data / "silver", data / "gold"), indent=2))
+    elif a.command == "ingest":
         print(json.dumps(run_month(a.month, Path(a.data)), indent=2, default=str))
     else:
         for r in run_all(Path(a.data)):

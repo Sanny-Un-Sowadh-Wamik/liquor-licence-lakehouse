@@ -1,7 +1,7 @@
 # venv lives outside ~/Desktop: iCloud-synced folders made imports ~8x slower on the dev laptop
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/p01-liquor-lakehouse
 
-.PHONY: checks ingest-all ingest setup lint test typecheck fetch demo clean
+.PHONY: schema demo gold checks ingest-all ingest setup lint test typecheck fetch demo clean
 setup:
 	uv sync
 lint:
@@ -22,3 +22,11 @@ ingest-all:  ## raw -> bronze -> silver for every month in data/raw (4 workers)
 
 checks:  ## silver data-quality checks on data/silver
 	PYTHONPATH=src uv run python -m liquor_lakehouse.checks
+
+gold:  ## silver -> gold (SCD2 dimension, events, snapshot fact, small dimensions)
+	PYTHONPATH=src uv run python -m liquor_lakehouse.pipeline gold
+
+demo: ingest-all gold schema checks  ## raw files in data/raw -> gold + quality checks (run `make fetch` first)
+
+schema:  ## regenerate docs/SCHEMA.md from data/gold
+	PYTHONPATH=src uv run python -m liquor_lakehouse.contract

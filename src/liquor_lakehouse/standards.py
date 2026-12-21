@@ -73,3 +73,77 @@ def canonical_category(raw: str | None) -> str | None:
     if raw is None:
         return None
     return _CATEGORY_BY_KEY.get(key(raw))
+
+
+# ---- normalisation for change detection (gold) -------------------------------------------------
+_ADDRESS_ABBREV = {
+    "st": "street",
+    "sts": "streets",
+    "rd": "road",
+    "ave": "avenue",
+    "av": "avenue",
+    "pl": "place",
+    "dr": "drive",
+    "ct": "court",
+    "hwy": "highway",
+    "cres": "crescent",
+    "pde": "parade",
+    "bvd": "boulevard",
+    "blvd": "boulevard",
+    "ln": "lane",
+    "tce": "terrace",
+    "cct": "circuit",
+    "esp": "esplanade",
+    "cnr": "corner",
+    "sq": "square",
+    "gr": "grove",
+    "cl": "close",
+    "pwy": "parkway",
+    "rdge": "ridge",
+    "hts": "heights",
+}
+_ABBREV_RE = re.compile(r"\b(" + "|".join(_ADDRESS_ABBREV) + r")\b")
+_PUNCT = re.compile(r"[.,'\u2019\"`]")
+_DASH = re.compile(r"\s*-\s*")
+
+
+def norm_text(text: str | None) -> str | None:
+    """Casefold, drop . , ' quotes, tidy dashes and whitespace (PTY. LTD. == PTY LTD)."""
+    if text is None:
+        return None
+    t = _PUNCT.sub("", text.casefold())
+    return _WS.sub(" ", _DASH.sub("-", t)).strip()
+
+
+def norm_address(text: str | None) -> str | None:
+    """norm_text plus street-type abbreviations expanded (187 NELSON PL == 187 NELSON PLACE)."""
+    t = norm_text(text)
+    return None if t is None else _ABBREV_RE.sub(lambda m: _ADDRESS_ABBREV[m.group(1)], t)
+
+
+_HOURS_CLASS = {
+    "ordinary trading hours": "ordinary",
+    "ordinary": "ordinary",
+    "trade to midnight": "to_midnight",
+    "trading to 12 midnight": "to_midnight",
+    "trading to 1am": "to_1am",
+    "trading to 2am": "to_2am",
+    "trading to 3am": "to_3am",
+    "trading to 4am": "to_4am",
+    "trading to 5am": "to_5am",
+    "trading to 6am": "to_6am",
+    "trading to 7am": "to_7am",
+    "trading 24 hours": "24_hours",
+    "non-ordinary": "non_ordinary",
+    "non-standard trading hours": "non_ordinary",
+}
+
+
+def hours_class(text: str | None) -> str | None:
+    """Canonical trading-hours class: the publisher renamed the same hours several times."""
+    if text is None:
+        return None
+    k = key(text)
+    if k in _HOURS_CLASS:
+        return _HOURS_CLASS[k]
+    return "not_applicable" if k in _CATEGORY_BY_KEY else "other:" + k

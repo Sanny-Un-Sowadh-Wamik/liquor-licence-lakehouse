@@ -66,3 +66,35 @@ The month-over-month tolerance is 3% and alerts never fail a run. It fires every
 year end, which is a hypothesis, not confirmed. The 2022-07 file's own title says 31/07/2021 while DataVic labels it
 July 2022; its row count (24,603) fits between 2022-06 and 2022-08, so the DataVic month label is trusted and the
 mismatch is reported by `file_title_matches_snapshot_month`. 2022-03 (csv) has no title row.
+
+## ADR-009: What starts a new SCD2 version (2026-12-21)
+`change_hash` covers licensee, trading name, category, trading-hours class, capacity, address, suburb and postcode,
+all normalised (punctuation, case, street-type abbreviations, trading-hours wording). It deliberately excludes
+council, region, metro/regional, latitude/longitude, gaming and the raw hours text, which are carried as
+latest-in-version values. Evidence from `scripts/profile_field_changes.py` (1,297,596 consecutive month pairs):
+`gaming` changed 23,850 times (23,836 at the 2026-06 layout change, when the column vanished); lat/lon changed
+about 11,000 times, almost all geocoder refreshes (2,283 gained, 2,319 lost, 6,407 moved); region changed 709 times
+(555 in 2025-11, a reclassification to "NORTH WEST"). Versioning on these would have fabricated thousands of
+licence changes. The late-night flag cannot cause a layout artefact because versions use the hours class, not the
+`After 11 pm` column.
+
+## ADR-010: Gaps in the timeline are not closures (2026-12-21)
+The three months without a file are not observations. A licence present on both sides of one stays a single spell.
+Events whose preceding calendar month was never observed carry `month_uncertain = true`. Event month is always the
+first observed month showing the event. Closures use the first observed month in which the licence is absent.
+
+## ADR-011: False-change measurement (2026-12-21)
+Over consecutive observed months, version-defining fields differ in 32,816 licence-month transitions when compared
+as published, and in 23,748 after normalisation: 9,068 (27.6%) of raw changes were cosmetic (casing, punctuation,
+"PL" vs "PLACE", "Ordinary" vs "Ordinary trading hours"). This is the cosmetic share, not a true false-positive
+rate: there is no ground truth, and some of the remaining changes (for example a suburb changing together with
+licensee and address) may be mis-keyed or re-used numbers. Only 10 of 2,115 reopened licences have both licensee
+and address different across the gap, so number re-use looks rare for ordinary reopenings.
+
+## ADR-012: Closures are often temporary, and the 2022-11 re-issue wave (2026-12-21)
+3,034 of 11,375 closure events are followed by the same licence number reopening (reopens are marked `is_reopen`),
+and closures spike every July (lapse and renewal). Use `is_reopen = false` when counting new licences; treat
+closures as "disappeared from the register", not "went out of business". In 2022-11 about 1,258 Limited
+Licences closed while about 1,210 Remote Seller's Licences opened under new numbers (a licence-type re-issue, not
+churn); such events carry `is_reissue_wave = true`. The rule is a project heuristic (month plus category), not a
+publisher fact. Gold also stores category per event so consumers can filter further.

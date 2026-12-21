@@ -1,0 +1,7 @@
+liquor_marts:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('P01_DBT_DB', '../data/dbt_marts.duckdb') }}"
+      threads: 4

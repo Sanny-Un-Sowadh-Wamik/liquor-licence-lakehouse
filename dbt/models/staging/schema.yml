@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: stg_dim_licence
+    columns:
+      - {name: licence_key, tests: [unique, not_null]}
+      - {name: category, tests: [not_null, {relationships: {to: ref('stg_dim_category'), field: category}}]}
+      - {name: suburb_key, tests: [not_null, {relationships: {to: ref('stg_dim_suburb'), field: suburb_key}}]}
+  - name: stg_fact_licence_snapshot
+    tests:
+      - unique_combination: {columns: [licence_num, snapshot_month]}
+    columns:
+      - {name: licence_key, tests: [not_null, {relationships: {to: ref('stg_dim_licence'), field: licence_key}}]}
+  - name: stg_fact_licence_event
+    columns:
+      - {name: event_key, tests: [unique, not_null]}
+      - {name: event_month, tests: [not_null]}
+  - name: stg_dim_date
+    columns:
+      - {name: snapshot_month, tests: [unique, not_null]}

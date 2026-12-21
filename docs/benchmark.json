@@ -1,0 +1,26 @@
+{
+  "machine": "arm64 macOS 27.0, 8 cores",
+  "workers": 4,
+  "timings_seconds": {
+    "bronze_silver_all_months": 67.9,
+    "gold": 7.66,
+    "dbt_build": 45.27,
+    "checks": 0.11
+  },
+  "total_seconds": 120.9,
+  "peak_rss_mb_parent": 2353.0,
+  "raw_mb": 291.4,
+  "bronze_mb": 123.5,
+  "silver_mb": 123.9,
+  "gold_mb": 7.6,
+  "gold_rows": {
+    "dim_licence": 57110,
+    "fact_licence_event": 67105,
+    "fact_licence_snapshot": 1332379,
+    "dim_category": 14,
+    "dim_suburb": 2031,
+    "dim_date": 59
+  },
+  "cost_usd": 0.0,
+  "cost_note": "local run: no cloud resources were created"
+}

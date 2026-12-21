@@ -1,7 +1,7 @@
 # venv lives outside ~/Desktop: iCloud-synced folders made imports ~8x slower on the dev laptop
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/p01-liquor-lakehouse
 
-.PHONY: schema demo gold checks ingest-all ingest setup lint test typecheck fetch demo clean
+.PHONY: docs terraform-validate demo-sample backfill monthly export-marts report dbt schema demo gold checks ingest-all ingest setup lint test typecheck fetch demo clean
 setup:
 	uv sync
 lint:
@@ -30,3 +30,33 @@ demo: ingest-all gold schema checks  ## raw files in data/raw -> gold + quality 
 
 schema:  ## regenerate docs/SCHEMA.md from data/gold
 	PYTHONPATH=src uv run python -m liquor_lakehouse.contract
+
+dbt:  ## build and test marts with dbt-duckdb (target dir and logs kept off iCloud Desktop)
+	mkdir -p $(HOME)/.cache/p01-dbt
+	cd dbt && DBT_TARGET_PATH=$(HOME)/.cache/p01-dbt/target DBT_LOG_PATH=$(HOME)/.cache/p01-dbt/logs uv run dbt build --profiles-dir .
+
+export-marts:  ## dbt marts -> data/gold/marts/*.parquet and release zip
+	PYTHONPATH=src uv run python -m liquor_lakehouse.export bundle
+
+report:  ## data-quality report + results.json from the current data/ run
+	PYTHONPATH=src uv run python -m liquor_lakehouse.report
+
+SAMPLE_DIR ?= $(HOME)/.cache/p01-sample
+demo-sample:  ## CI-sized pipeline from the pseudonymised sample: silver -> gold -> dbt marts -> checks
+	rm -rf $(SAMPLE_DIR) && mkdir -p $(SAMPLE_DIR)
+	PYTHONPATH=src uv run python -m liquor_lakehouse.sample load $(SAMPLE_DIR)/silver
+	PYTHONPATH=src uv run python -m liquor_lakehouse.pipeline gold --data $(SAMPLE_DIR)
+	mkdir -p $(HOME)/.cache/p01-dbt
+	cd dbt && P01_GOLD_DIR=$(SAMPLE_DIR)/gold P01_DBT_DB=$(SAMPLE_DIR)/marts.duckdb DBT_TARGET_PATH=$(HOME)/.cache/p01-dbt/target DBT_LOG_PATH=$(HOME)/.cache/p01-dbt/logs uv run dbt build --profiles-dir .
+
+backfill:  ## make backfill FROM=2022-01 TO=2026-11
+	PYTHONPATH=src uv run python -m liquor_lakehouse.orchestrate backfill --from $(FROM) --to $(TO)
+
+monthly:  ## discover + fetch + process new months (needs P01_ALLOW_ROBOTS_DISALLOWED_FILES=1)
+	PYTHONPATH=src uv run python -m liquor_lakehouse.orchestrate monthly
+
+docs:  ## regenerate README results, RESULTS.md and RESUME_BULLETS.md from the JSON outputs
+	PYTHONPATH=src uv run python scripts/render_docs.py
+
+terraform-validate:  ## needs a terraform binary on PATH
+	cd infra/terraform && terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate

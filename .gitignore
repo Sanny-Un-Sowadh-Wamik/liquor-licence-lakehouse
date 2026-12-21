@@ -9,3 +9,6 @@ spark-warehouse/
 metastore_db/
 .DS_Store
 .mypy_cache/
+.terraform/
+*.tfstate*
+infra/terraform/.terraform/

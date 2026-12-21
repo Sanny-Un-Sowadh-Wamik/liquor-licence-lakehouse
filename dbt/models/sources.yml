@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: gold
+    description: Parquet tables written by `make gold` (see docs/SCHEMA.md).
+    meta:
+      external_location: "{{ env_var('P01_GOLD_DIR', '../data/gold') }}/{name}.parquet"
+    tables:
+      - name: dim_licence
+      - name: dim_suburb
+      - name: dim_category
+      - name: dim_date
+      - name: fact_licence_snapshot
+      - name: fact_licence_event

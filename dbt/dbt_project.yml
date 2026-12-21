@@ -1,0 +1,13 @@
+name: liquor_marts
+version: "1.0.0"
+config-version: 2
+profile: liquor_marts
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+models:
+  liquor_marts:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

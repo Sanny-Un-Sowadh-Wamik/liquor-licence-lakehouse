@@ -1,5 +1,7 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -9,4 +11,19 @@ jobs:
       - run: uv sync --python 3.12
       - run: make lint
       - run: make typecheck
-      - run: make test
+      - run: make test        # includes the end-to-end sample pipeline; real-data tests skip without data/
+  dbt-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --python 3.12
+      - run: make demo-sample   # silver sample -> gold -> dbt build (models + tests)
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - run: make terraform-validate

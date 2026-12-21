@@ -1,0 +1,28 @@
+version: 2
+models:
+  - name: mart_licences_by_suburb_month
+    tests:
+      - unique_combination: {columns: [suburb_key, snapshot_month]}
+    columns:
+      - {name: suburb_key, tests: [not_null, {relationships: {to: ref('stg_dim_suburb'), field: suburb_key}}]}
+      - {name: snapshot_month, tests: [not_null]}
+      - {name: active_licences, tests: [not_null]}
+  - name: mart_net_openings_by_suburb_month
+    tests:
+      - unique_combination: {columns: [suburb_key, month]}
+    columns:
+      - {name: suburb_key, tests: [not_null]}
+      - {name: opened_new, tests: [not_null]}
+  - name: mart_late_night_by_council_month
+    tests:
+      - unique_combination: {columns: [council, snapshot_month]}
+  - name: mart_capacity_by_category_month
+    tests:
+      - unique_combination: {columns: [category, snapshot_month]}
+  - name: int_event_suburb
+    columns:
+      - name: event_type
+        tests:
+          - accepted_values:
+              values: [opened, closed, changed_hours, changed_licensee, changed_capacity, changed_category]
+      - {name: suburb_key, tests: [not_null]}

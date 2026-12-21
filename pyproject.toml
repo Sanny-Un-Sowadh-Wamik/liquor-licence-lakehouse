@@ -13,7 +13,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest==8.4.1", "ruff==0.12.9", "mypy==1.17.1", "pandas-stubs==2.3.2.250827", "types-openpyxl"]
+dev = [
+    "pytest==8.4.1",
+    "ruff==0.12.9",
+    "mypy==1.17.1",
+    "pandas-stubs==2.3.2.250827",
+    "types-openpyxl",
+    "dbt-duckdb==1.9.4",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -49,3 +56,5 @@ ignore_missing_imports = true
 "scripts/profile_field_changes.py" = ["E501", "E702", "E701", "E731"]  # exploratory printing script
 "scripts/build_manifest_from_html.py" = ["E501"]  # long regex
 "scripts/review_gold.py" = ["E501"]  # long SQL audit queries
+"scripts/benchmark.py" = ["E501"]
+"scripts/render_docs.py" = ["E501"]

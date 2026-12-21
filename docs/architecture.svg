@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>P01 liquor licence lakehouse architecture</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <filter id="s" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-opacity=".12"/></filter>
+  </defs>
+  <rect width="1100" height="520" fill="#f8fafc"/>
+  <text x="32" y="40" font-size="20" font-weight="700" fill="#0f172a">Victorian liquor licence lakehouse</text>
+  <text x="32" y="62" font-size="12.5" fill="#475569">56 monthly snapshots → bronze → silver → gold (SCD2 + events) → dbt marts. Local-first; Azure is an optional storage profile.</text>
+
+  <!-- sources -->
+  <g filter="url(#s)"><rect x="32" y="110" width="170" height="150" rx="10" fill="#fff" stroke="#cbd5e1"/></g>
+  <text x="48" y="136" font-size="13" font-weight="700" fill="#0f172a">Source</text>
+  <text x="48" y="158" font-size="11.5" fill="#334155">DataVic: Liquor Control</text>
+  <text x="48" y="174" font-size="11.5" fill="#334155">Victoria, CC BY 4.0</text>
+  <text x="48" y="196" font-size="11.5" fill="#334155">59 months listed,</text>
+  <text x="48" y="212" font-size="11.5" fill="#334155">56 files available</text>
+  <text x="48" y="234" font-size="11" fill="#b45309">4 layouts, drifting columns</text>
+
+  <!-- layers -->
+  <g filter="url(#s)">
+    <rect x="262" y="110" width="170" height="150" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <rect x="482" y="110" width="170" height="150" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <rect x="702" y="110" width="170" height="150" rx="10" fill="#fefce8" stroke="#facc15"/>
+    <rect x="922" y="110" width="146" height="150" rx="10" fill="#ecfeff" stroke="#22d3ee"/>
+  </g>
+  <text x="278" y="136" font-size="13" font-weight="700" fill="#9a3412">Bronze</text>
+  <text x="278" y="158" font-size="11.5" fill="#334155">raw strings as published</text>
+  <text x="278" y="174" font-size="11.5" fill="#334155">+ source file, month,</text>
+  <text x="278" y="190" font-size="11.5" fill="#334155">SHA-256, ingested_at</text>
+  <text x="278" y="212" font-size="11" fill="#9a3412">idempotent per file hash</text>
+  <text x="278" y="228" font-size="11" fill="#9a3412">verified Parquet writes</text>
+
+  <text x="498" y="136" font-size="13" font-weight="700" fill="#334155">Silver</text>
+  <text x="498" y="158" font-size="11.5" fill="#334155">schema-mapped, typed,</text>
+  <text x="498" y="174" font-size="11.5" fill="#334155">standardised categories,</text>
+  <text x="498" y="190" font-size="11.5" fill="#334155">suburb, council renames</text>
+  <text x="498" y="212" font-size="11" fill="#475569">quarantine + dq_flags</text>
+  <text x="498" y="228" font-size="11" fill="#475569">late-night flag derived</text>
+
+  <text x="718" y="136" font-size="13" font-weight="700" fill="#854d0e">Gold</text>
+  <text x="718" y="158" font-size="11.5" fill="#334155">dim_licence (SCD2)</text>
+  <text x="718" y="174" font-size="11.5" fill="#334155">fact_licence_event</text>
+  <text x="718" y="190" font-size="11.5" fill="#334155">fact_licence_snapshot</text>
+  <text x="718" y="206" font-size="11.5" fill="#334155">dim_suburb/category/date</text>
+  <text x="718" y="228" font-size="11" fill="#854d0e">gap-aware, wave-flagged</text>
+
+  <text x="938" y="136" font-size="13" font-weight="700" fill="#0e7490">Marts (dbt)</text>
+  <text x="938" y="158" font-size="11.5" fill="#334155">licences by suburb</text>
+  <text x="938" y="174" font-size="11.5" fill="#334155">net openings</text>
+  <text x="938" y="190" font-size="11.5" fill="#334155">late-night by council</text>
+  <text x="938" y="206" font-size="11.5" fill="#334155">capacity by category</text>
+  <text x="938" y="228" font-size="11" fill="#0e7490">40 dbt models/tests</text>
+
+  <g stroke="#475569" stroke-width="2" marker-end="url(#a)" fill="none">
+    <path d="M202 185H258"/><path d="M432 185H478"/><path d="M652 185H698"/><path d="M872 185H918"/>
+  </g>
+
+  <!-- consumers -->
+  <g filter="url(#s)"><rect x="702" y="330" width="366" height="62" rx="10" fill="#fff" stroke="#cbd5e1"/></g>
+  <text x="718" y="355" font-size="13" font-weight="700" fill="#0f172a">Data contract: docs/SCHEMA.md + Parquet release</text>
+  <text x="718" y="375" font-size="11.5" fill="#334155">Consumed by P2 dashboard, P4 causal study, P6 ML pipeline</text>
+  <path d="M787 260V326" stroke="#475569" stroke-width="2" marker-end="url(#a)" fill="none"/>
+  <path d="M995 260V326" stroke="#475569" stroke-width="2" marker-end="url(#a)" fill="none"/>
+
+  <!-- rails -->
+  <g filter="url(#s)"><rect x="32" y="300" width="620" height="92" rx="10" fill="#f0fdf4" stroke="#86efac"/></g>
+  <text x="48" y="326" font-size="13" font-weight="700" fill="#166534">Quality and operations rail</text>
+  <text x="48" y="348" font-size="11.5" fill="#334155">Checks: unique keys, postcodes, categories, missing months, MoM drift, event-volume waves</text>
+  <text x="48" y="366" font-size="11.5" fill="#334155">Orchestration: Airflow DAG (monthly, catch-up) and a local runner with backfill</text>
+  <text x="48" y="384" font-size="11.5" fill="#334155">Report: docs/dq_report.md from every run, numbers in docs/results.json</text>
+  <path d="M347 300V264" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)" fill="none"/>
+  <path d="M567 300V264" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)" fill="none"/>
+
+  <!-- footer -->
+  <g filter="url(#s)"><rect x="32" y="430" width="1036" height="58" rx="10" fill="#0f172a"/></g>
+  <text x="52" y="455" font-size="12.5" font-weight="700" fill="#f8fafc">Deployment profile (not applied)</text>
+  <text x="52" y="475" font-size="11.5" fill="#cbd5e1">Terraform: ADLS Gen2 storage (LRS, Entra-only auth), layer containers, lifecycle tiering, budget alert. CI validates it.</text>
+</svg>

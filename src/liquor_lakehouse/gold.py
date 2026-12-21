@@ -15,6 +15,7 @@ Timeline rules
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import duckdb
@@ -357,8 +358,10 @@ def write_gold(silver_dir: Path, gold_dir: Path) -> dict:
             raise OSError(f"{name}: truncated write")
         tmp.replace(gold_dir / f"{name}.parquet")
         counts[name] = len(df)
-    return {
+    result = {
         "rows": counts,
         "raw_changes": int(audit["raw_changes"]),
         "normalised_changes": int(audit["normalised_changes"]),
     }
+    (gold_dir / "_audit.json").write_text(json.dumps(result, indent=2))
+    return result

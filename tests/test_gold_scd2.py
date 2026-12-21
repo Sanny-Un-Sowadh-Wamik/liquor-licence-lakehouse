@@ -247,3 +247,24 @@ def test_2022_11_limited_to_remote_seller_wave_is_flagged_not_dropped():
         ("L", "closed"),
         ("R", "opened"),
     ]
+
+
+def test_transient_change_and_null_fill_flags():
+    # B: licensee A -> B for one month -> back to A (transient); capacity None -> 80 (null fill)
+    lic = {
+        "2022-01": "ALPHA PTY LTD",
+        "2022-02": "ALPHA PTY LTD",
+        "2022-03": "BRAVO PTY LTD",
+        "2022-04": "ALPHA PTY LTD",
+    }
+    rows = [("A", m, {}) for m in MONTHS]
+    rows += [
+        ("B", m, {"licensee": lic[m], "max_capacity": None if m < "2022-03" else 80})
+        for m in MONTHS
+    ]
+    _, ev = run(rows)
+    b = ev[ev["licence_num"] == "B"]
+    lic_ev = b[b["event_type"] == "changed_licensee"]
+    assert lic_ev["is_transient"].tolist() == [True, False]  # A->B reverts, B->A is the revert
+    cap = b[b["event_type"] == "changed_capacity"].iloc[0]
+    assert bool(cap["involves_null"]) and not bool(cap["is_transient"])

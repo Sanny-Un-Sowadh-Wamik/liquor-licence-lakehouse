@@ -48,3 +48,4 @@ ignore_missing_imports = true
 "src/liquor_lakehouse/contract.py" = ["E501"]  # long documentation strings
 "scripts/profile_field_changes.py" = ["E501", "E702", "E701", "E731"]  # exploratory printing script
 "scripts/build_manifest_from_html.py" = ["E501"]  # long regex
+"scripts/review_gold.py" = ["E501"]  # long SQL audit queries

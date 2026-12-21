@@ -21,7 +21,7 @@ import duckdb
 import pandas as pd
 import pyarrow.parquet as pq
 
-from .standards import CATEGORIES, hours_class, norm_address, norm_text
+from .standards import CATEGORIES, hours_class, norm_address, norm_licensee, norm_text
 
 INPUT_COLUMNS = (
     "licence_num",
@@ -82,7 +82,7 @@ def _map_unique(s: pd.Series, fn) -> pd.Series:
 def prepare(snap: pd.DataFrame) -> pd.DataFrame:
     """Add normalised columns used for change detection."""
     df = snap.loc[:, list(INPUT_COLUMNS)].copy()
-    df["licensee_n"] = _map_unique(df["licensee"], norm_text)
+    df["licensee_n"] = _map_unique(df["licensee"], norm_licensee)
     df["trading_as_n"] = _map_unique(df["trading_as"], norm_text)
     df["address_n"] = _map_unique(df["address"], norm_address)
     df["hours_class"] = _map_unique(df["trading_hours"], hours_class)
@@ -172,7 +172,10 @@ def build_tables(snap: pd.DataFrame) -> dict[str, pd.DataFrame]:
         select v.*, lag(spell_no) over w as p_spell, lag(licensee_n) over w as p_licensee_n,
                lag(licensee) over w as p_licensee, lag(category) over w as p_category,
                lag(hours_class_first) over w as p_hours, lag(trading_hours) over w as p_trading_hours,
-               lag(max_capacity) over w as p_capacity
+               lag(max_capacity) over w as p_capacity,
+               lead(spell_no) over w as n_spell, lead(licensee_n) over w as n_licensee_n,
+               lead(category) over w as n_category, lead(hours_class_first) over w as n_hours,
+               lead(max_capacity) over w as n_capacity
         from versions v window w as (partition by licence_num order by version_no);
 
         create or replace table ev as
@@ -180,26 +183,31 @@ def build_tables(snap: pd.DataFrame) -> dict[str, pd.DataFrame]:
         select licence_num, 'opened' as event_type, valid_from as em, from_idx as eidx,
                cast(spell_no > 1 as boolean) as is_reopen,
                cast(spell_no = 1 and from_idx = {f_idx} as boolean) as left_censored,
-               cast(null as varchar) as old_value, cast(null as varchar) as new_value, category
+               cast(null as varchar) as old_value, cast(null as varchar) as new_value, category,
+               false as is_transient
         from vp where p_spell is null or p_spell <> spell_no
         union all
         -- changes inside a spell
-        select licence_num, 'changed_licensee', valid_from, from_idx, false, false, p_licensee, licensee, category
+        select licence_num, 'changed_licensee', valid_from, from_idx, false, false, p_licensee, licensee, category,
+               coalesce(n_spell = spell_no and months_in_version <= 2 and n_licensee_n is not distinct from p_licensee_n, false)
         from vp where p_spell = spell_no and licensee_n is distinct from p_licensee_n
         union all
-        select licence_num, 'changed_category', valid_from, from_idx, false, false, p_category, category, category
+        select licence_num, 'changed_category', valid_from, from_idx, false, false, p_category, category, category,
+               coalesce(n_spell = spell_no and months_in_version <= 2 and n_category is not distinct from p_category, false)
         from vp where p_spell = spell_no and category is distinct from p_category
         union all
         select licence_num, 'changed_hours', valid_from, from_idx, false, false,
-               p_trading_hours, trading_hours, category
+               p_trading_hours, trading_hours, category,
+               coalesce(n_spell = spell_no and months_in_version <= 2 and n_hours is not distinct from p_hours, false)
         from vp where p_spell = spell_no and hours_class_first is distinct from p_hours
         union all
         select licence_num, 'changed_capacity', valid_from, from_idx, false, false,
-               cast(p_capacity as varchar), cast(max_capacity as varchar), category
+               cast(p_capacity as varchar), cast(max_capacity as varchar), category,
+               coalesce(n_spell = spell_no and months_in_version <= 2 and n_capacity is not distinct from p_capacity, false)
         from vp where p_spell = spell_no and max_capacity is distinct from p_capacity
         union all
         -- closed: last version of a spell that ends before the latest observed month
-        select v.licence_num, 'closed', m.snapshot_month, v.to_idx + 1, false, false, null, null, v.category
+        select v.licence_num, 'closed', m.snapshot_month, v.to_idx + 1, false, false, null, null, v.category, false
         from vp v join months m on m.idx = v.to_idx + 1
         where v.to_idx < {l_idx}
           and not exists (select 1 from versions v2 where v2.licence_num = v.licence_num
@@ -218,8 +226,26 @@ def build_tables(snap: pd.DataFrame) -> dict[str, pd.DataFrame]:
                (strftime(cast(e.em || '-01' as date), '%Y-%m') = '2022-11' and (
                   (e.event_type = 'opened' and e.category = 'Remote Seller''s Licence')
                   or (e.event_type = 'closed' and e.category = 'Limited Licence'))) as is_reissue_wave,
+               e.is_transient,
+               (e.event_type like 'changed_%' and ((e.old_value is null) <> (e.new_value is null))) as involves_null,
                e.old_value, e.new_value
         from ev e order by e.licence_num, e.eidx, e.event_type;
+        """
+    )
+
+    # volume waves: a month where one event type is >5x its median monthly count (and >= 200 events)
+    # is a publisher recode / lapse wave rather than ordinary churn.
+    con.sql(
+        """
+        create or replace table fact_licence_event as
+        with m as (select event_type, event_month, count(*) n from fact_licence_event
+                   where not left_censored group by 1, 2),
+             med as (select event_type, median(n) md from m group by 1),
+             wave as (select m.event_type, m.event_month from m join med using (event_type)
+                      where m.n >= 200 and m.n > 5 * med.md)
+        select f.*, (w.event_type is not null) as in_event_wave
+        from fact_licence_event f left join wave w using (event_type, event_month)
+        order by f.event_key
         """
     )
 

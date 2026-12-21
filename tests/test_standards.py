@@ -90,3 +90,32 @@ def test_late_night_flag_from_code_and_from_hours_text():
     )
     assert s26["trades_after_11pm"].tolist() == [True, False, True, False]
     assert set(s26["after_11pm_source"]) == {"derived_from_trading_hours"}
+
+
+def test_licensee_identity_ignores_legal_form_ids_and_punctuation():
+    from liquor_lakehouse.standards import norm_licensee
+
+    same = [
+        ("ALDI FOODS PTY LTD", "ALDI FOODS PTY LIMITED"),
+        ("KILMORE CRICKET CLUB", "KILMORE CRICKET CLUB INC."),
+        (
+            "IMPERIAL FOOTBALL AND NETBALL CLUB INC. (A0008051E)",
+            "IMPERIAL FOOTBALL AND NETBALL CLUB INC.",
+        ),
+        ("LIQUORLAND (AUSTRALIA) PTY. LTD.", "LIQUORLAND (AUSTRALIA) PTY LTD"),
+    ]
+    for a, b in same:
+        assert norm_licensee(a) == norm_licensee(b), (a, b)
+    assert norm_licensee("ACME PTY LTD") != norm_licensee("ACORN PTY LTD")
+    assert norm_licensee(None) is None
+
+
+def test_hours_placeholder_equals_ordinary_but_late_hours_do_not():
+    from liquor_lakehouse.standards import hours_class
+
+    assert (
+        hours_class("Remote Seller's Licence")
+        == hours_class("Ordinary trading hours")
+        == "ordinary"
+    )
+    assert hours_class("Trading to 1am") != hours_class("Ordinary")

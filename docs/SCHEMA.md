@@ -7,7 +7,7 @@ Months are DATE values on the first day of the month. Source: Liquor Control Vic
 
 SCD Type 2. One row per licence *version*: a run of consecutive snapshot months with the same normalised business fields (licensee, trading name, category, trading hours, capacity, address, suburb, postcode). Council, region, coordinates, gaming and raw hours text are carried as latest-in-version values and never start a new version.
 
-Rows: 58,531
+Rows: 57,110
 
 | column | type | description |
 |---|---|---|
@@ -63,7 +63,7 @@ Rows: 1,332,379
 
 Grain: one row per licence event. Event month is the first observed month in which the event is visible. No open/close dates exist in the source; these are inferred from snapshots.
 
-Rows: 68,560
+Rows: 67,105
 
 | column | type | description |
 |---|---|---|
@@ -76,8 +76,11 @@ Rows: 68,560
 | month_uncertain | BOOLEAN | True when the previous calendar month was never observed (real date may be a month earlier). |
 | category | VARCHAR | Licence category at the event (for 'closed', the last category held). |
 | is_reissue_wave | BOOLEAN | True for the 2022-11 Limited -> Remote Seller's re-issue (new numbers, not real churn). |
+| is_transient | BOOLEAN | True for a change event that reverts within 2 months (A -> B -> A): likely a data wobble, not a real change. |
+| involves_null | BOOLEAN | True for change events where exactly one side is NULL (a value filled in or blanked), e.g. capacity added. |
 | old_value | VARCHAR | Previous value for change events (raw text). |
 | new_value | VARCHAR | New value for change events (raw text). |
+| in_event_wave | BOOLEAN | True when this event type has >5x its median monthly volume (>=200 events) that month: a publisher recode or seasonal lapse wave, e.g. 2026-04 hours, July closures. |
 
 ## dim_suburb
 

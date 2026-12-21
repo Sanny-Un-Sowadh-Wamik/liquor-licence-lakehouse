@@ -131,10 +131,36 @@ def run_checks(silver_dir: Path, bronze_dir: Path | None = None) -> list[dict]:
     return out
 
 
+def gold_checks(gold_dir: Path) -> list[dict]:
+    """Checks on gold: event-volume waves a consumer must not mistake for real churn."""
+    con = duckdb.connect()
+    con.sql(f"create view e as select * from '{gold_dir}/fact_licence_event.parquet'")
+    waves = con.sql(
+        "select strftime(event_month,'%Y-%m') m, event_type, count(*) n from e "
+        "where in_event_wave and not left_censored group by 1,2 order by 1,2"
+    ).fetchall()
+    return [
+        _result(
+            "event_volume_waves",
+            "alert" if waves else "pass",
+            f"{len(waves)} (month, event type) pairs far above their median volume",
+            waves=[{"month": m, "event_type": t, "events": n} for m, t, n in waves],
+        )
+    ]
+
+
 if __name__ == "__main__":
     import json
 
-    for r in run_checks(Path("data/silver"), Path("data/bronze")):
+    results = run_checks(Path("data/silver"), Path("data/bronze"))
+    if Path("data/gold/fact_licence_event.parquet").exists():
+        results += gold_checks(Path("data/gold"))
+    for r in results:
         print(f"[{r['status'].upper():5}] {r['rule']}: {r['detail']}")
         if r["rule"] == "row_count_mom_within_tolerance":
             print("        ", json.dumps(r["months"]))
+        if r["rule"] == "event_volume_waves":
+            print(
+                "        ",
+                "; ".join(f"{w['month']} {w['event_type']} {w['events']}" for w in r["waves"]),
+            )

@@ -121,6 +121,25 @@ def norm_address(text: str | None) -> str | None:
     return None if t is None else _ABBREV_RE.sub(lambda m: _ADDRESS_ABBREV[m.group(1)], t)
 
 
+_REG_ID = re.compile(r"\(a\d{6,}[a-z]?\)")
+_LEGAL_WORDS = {"limited": "ltd", "proprietary": "pty", "incorporated": "inc"}
+_LEGAL_WORDS_RE = re.compile(r"\b(" + "|".join(_LEGAL_WORDS) + r")\b")
+_LEGAL_TAIL = re.compile(r"(?:\s+(?:pty ltd|pty|ltd|inc))+$")
+
+
+def norm_licensee(text: str | None) -> str | None:
+    """Licensee identity for change detection: norm_text minus registration ids and legal suffix.
+
+    ALDI FOODS PTY LTD == ALDI FOODS PTY LIMITED; KILMORE CRICKET CLUB == KILMORE CRICKET CLUB INC.
+    """
+    t = norm_text(text)
+    if t is None:
+        return None
+    t = _REG_ID.sub("", t)
+    t = _LEGAL_WORDS_RE.sub(lambda m: _LEGAL_WORDS[m.group(1)], t)
+    return _LEGAL_TAIL.sub("", _WS.sub(" ", t).strip()).strip() or t
+
+
 _HOURS_CLASS = {
     "ordinary trading hours": "ordinary",
     "ordinary": "ordinary",
@@ -146,4 +165,6 @@ def hours_class(text: str | None) -> str | None:
     k = key(text)
     if k in _HOURS_CLASS:
         return _HOURS_CLASS[k]
-    return "not_applicable" if k in _CATEGORY_BY_KEY else "other:" + k
+    # hours text equal to a licence category means "no trading hours recorded" (BYO, Limited, ...);
+    # the publisher later filled such placeholders with "Ordinary", which is not a real change.
+    return "ordinary" if k in _CATEGORY_BY_KEY else "other:" + k

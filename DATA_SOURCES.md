@@ -37,9 +37,9 @@
 - Soft-rule rows: postcode `0`/malformed nulled in 18,449 rows, lat/lon outside Victoria in 18 rows,
   suburb "[Not applicable] -" in 17,476 rows.
 
-### Gold build results (2026-12-21, `make gold`, 13.5 s)
-- fact_licence_snapshot 1,332,379 rows (= silver); dim_licence 58,531 versions for 32,668 licences
-  (23,408 current); fact_licence_event 68,560 rows; dim_suburb 2,031; dim_category 14; dim_date 59.
+### Gold build results (2026-12-21, after the gold review, `make gold`, about 14 s)
+- fact_licence_snapshot 1,332,379 rows (= silver); dim_licence 57,110 versions for 32,668 licences
+  (23,408 current); fact_licence_event 67,105 rows; dim_suburb 2,031; dim_category 14; dim_date 59.
 - Events: 34,783 opened (25,177 left-censored Jan-2022 cohort, 2,115 reopenings, 7,491 genuinely new),
-  11,375 closed, 9,956 changed_licensee, 7,353 changed_hours, 4,996 changed_capacity, 97 changed_category.
+  11,375 closed, 9,512 changed_licensee, 6,342 changed_hours, 4,996 changed_capacity, 97 changed_category.
 - Licences per spell count: 30,593 with one spell, 2,035 with two, 40 with three.

@@ -98,3 +98,21 @@ closures as "disappeared from the register", not "went out of business". In 2022
 Licences closed while about 1,210 Remote Seller's Licences opened under new numbers (a licence-type re-issue, not
 churn); such events carry `is_reissue_wave = true`. The rule is a project heuristic (month plus category), not a
 publisher fact. Gold also stores category per event so consumers can filter further.
+
+## ADR-013: Gold review findings and fixes (2026-12-21)
+`scripts/review_gold.py` audits gold. Keys, joins and intervals were clean (no null keys, no overlapping versions,
+no identical adjacent hashes, snapshot fact = silver rows). The review found noise, which led to three changes:
+1. Licensee identity now ignores legal-form suffix, `LIMITED`/`LTD`, `INC.` and registration ids such as
+   `(A0008051E)`. Near-identical old/new licensee pairs (Jaro-Winkler >= 0.95) fell from 449 to 73. The cosmetic
+   share of raw changes rose from 27.6% to 32.0% (32,816 raw vs 22,327 normalised), superseding ADR-011.
+2. Trading-hours text equal to a category name ("Remote Seller's Licence" as hours) is now the same class as
+   "Ordinary": 1,005 such placeholder fills in 2024-06 were not real hours changes.
+3. New event columns: `is_transient` (the change reverts within 2 months: 1,917 licensee, 376 capacity, 102 hours,
+   9 category events), `involves_null` (a value filled in or blanked: 3,272 of 4,996 capacity events, 2,550 of them
+   in 2024-10) and `in_event_wave` (volume above 5x the median month and >= 200 events).
+Open caveat, not fixable from this data: in 2026-04 the publisher's own data moved about 4,100 Restaurant and cafe
+licences from "Ordinary" (code 99) to "Trading to 1am" (code 2), so licences flagged `trades_after_11pm` jump from
+5,792 (2026-03) to 9,933 (2026-04), then to 11,558 by 2026-11. Whether this is a rule change or a recode is unknown.
+Any analysis of late-night licences over time (P02 trend, P04 treatment, P06 labels) must treat 2026-04 as a break
+and prefer `opened` events over level counts. The wave detector also lists 2022-07/08 (licensee changes 1,160 and
+1,359, openings 1,533 in 2022-08), 2024-10 (3,135 capacity fills) and the July closure lapses.

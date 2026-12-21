@@ -48,7 +48,7 @@ def build_bullets(r: dict, b: dict, tests: int) -> list[str]:
         f"Built a bronze/silver/gold lakehouse ingesting {r['months']} monthly licence snapshots ({r['silver_rows']:,} rows) with SCD2 history ({r['versions']:,} versions), idempotent loads and a schema-mapping layer covering 4 source layouts.",
         f"Cut false licence changes by normalising business fields: {cosmetic:.1f}% of {audit['raw_changes']:,} raw field changes were cosmetic; derived a late-night flag for the months where the publisher dropped the column.",
         f"Delivered {dbt['models']} dbt models and {dbt['tests']} dbt tests plus {tests} pytest tests; CI runs lint, mypy, tests, a sample pipeline with dbt build, and terraform validate.",
-        f"Detected {r['waves']} publisher-recode and lapse waves in event volumes and flagged them in the data contract so downstream analysis does not mistake them for churn.",
+        f"Detected {r['waves']} publisher-recode and seasonal clear-out waves in event volumes and flagged them in the data contract so downstream analysis does not mistake them for churn.",
         f"Cold run from raw to marts in {b['total_seconds']} s on a laptop for ${b['cost_usd']:.2f}; Airflow DAG with monthly schedule and a local backfill runner.",
     ]
 

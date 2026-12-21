@@ -235,7 +235,7 @@ def build_tables(snap: pd.DataFrame) -> dict[str, pd.DataFrame]:
     )
 
     # volume waves: a month where one event type is >5x its median monthly count (and >= 200 events)
-    # is a publisher recode / lapse wave rather than ordinary churn.
+    # is a publisher recode or seasonal clear-out wave rather than ordinary churn.
     con.sql(
         """
         create or replace table fact_licence_event as

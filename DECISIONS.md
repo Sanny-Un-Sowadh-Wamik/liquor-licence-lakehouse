@@ -116,3 +116,10 @@ licences from "Ordinary" (code 99) to "Trading to 1am" (code 2), so licences fla
 Any analysis of late-night licences over time (P02 trend, P04 treatment, P06 labels) must treat 2026-04 as a break
 and prefer `opened` events over level counts. The wave detector also lists 2022-07/08 (licensee changes 1,160 and
 1,359, openings 1,533 in 2022-08), 2024-10 (3,135 capacity fills) and the July closure lapses.
+
+## ADR-014: Correction to ADR-012 about July closures (2026-12-22)
+ADR-012 and ADR-008 described the July closure spikes as "lapse and renewal", implying licences return. P02 measured
+it: of the licences present in June and absent in July, only 1% (2023), 4% (2024) and 4% (2025) are back by November.
+July closures are therefore mostly permanent exits (an annual clear-out, plausibly licences not renewed at financial-year
+end; the publisher does not state a reason). Overall, 27% of closure events (3,034 of 11,375, any later reopening of the same number) are followed by a reopening, so the
+`is_reopen` flag still matters, but July is not a "temporary lapse" and the dashboard and memo say so.

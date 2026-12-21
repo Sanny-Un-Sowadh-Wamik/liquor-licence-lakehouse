@@ -80,7 +80,7 @@ Rows: 67,105
 | involves_null | BOOLEAN | True for change events where exactly one side is NULL (a value filled in or blanked), e.g. capacity added. |
 | old_value | VARCHAR | Previous value for change events (raw text). |
 | new_value | VARCHAR | New value for change events (raw text). |
-| in_event_wave | BOOLEAN | True when this event type has >5x its median monthly volume (>=200 events) that month: a publisher recode or seasonal lapse wave, e.g. 2026-04 hours, July closures. |
+| in_event_wave | BOOLEAN | True when this event type has >5x its median monthly volume (>=200 events) that month: a publisher recode or seasonal clear-out wave, e.g. 2026-04 hours, July closures. |
 
 ## dim_suburb
 

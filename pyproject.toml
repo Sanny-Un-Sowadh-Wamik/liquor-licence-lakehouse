@@ -24,12 +24,14 @@ packages = ["src/liquor_lakehouse"]
 
 [tool.ruff]
 line-length = 100
+cache-dir = "~/.cache/p01-ruff"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
+cache_dir = "~/.cache/p01-pytest"
 testpaths = ["tests"]
 pythonpath = ["src"]
 
@@ -37,5 +39,6 @@ pythonpath = ["src"]
 package = false
 
 [tool.mypy]
+cache_dir = "~/.cache/p01-mypy"
 python_version = "3.12"
 ignore_missing_imports = true

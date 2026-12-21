@@ -11,6 +11,7 @@ from pathlib import Path
 
 import openpyxl
 import pandas as pd
+import pyarrow.parquet as pq
 
 HEADER_RE = re.compile(r"^\s*licen[cs]e\s*(num|number)\b", re.I)
 TITLE_RE = re.compile(r"as of\s+(\d{1,2})/(\d{1,2})/(\d{4})", re.I)
@@ -23,6 +24,13 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def verify_parquet(path: Path, expected_rows: int) -> None:
+    """Fail loudly if a freshly written file is truncated or has the wrong row count."""
+    n = pq.ParquetFile(path).metadata.num_rows
+    if n != expected_rows:
+        raise OSError(f"{path}: wrote {expected_rows} rows but file holds {n}")
 
 
 def _cell(v: object) -> str | None:
@@ -84,8 +92,11 @@ def ingest_month(raw_path: Path, month: str, bronze_dir: Path) -> dict:
     part = bronze_dir / f"snapshot_month={month}"
     target = part / "data.parquet"
     if target.exists():
-        existing = pd.read_parquet(target, columns=["_file_sha256"])
-        if len(existing) and existing["_file_sha256"].iloc[0] == sha:
+        try:  # an unreadable partition (e.g. interrupted write) is rebuilt, not trusted
+            existing = pd.read_parquet(target, columns=["_file_sha256"])
+        except Exception:
+            existing = None
+        if existing is not None and len(existing) and existing["_file_sha256"].iloc[0] == sha:
             return {"month": month, "status": "skipped", "rows": len(existing), "sha256": sha}
     df, title_month = read_raw(raw_path)
     df = df.astype("string")

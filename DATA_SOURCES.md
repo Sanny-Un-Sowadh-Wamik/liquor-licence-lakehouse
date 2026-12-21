@@ -29,3 +29,10 @@
   2. 2022-03 (1 file, csv): `LicenceNum`, `LicenseeName`, `HoursAfter11pm`, `EGMVenue`, ... header row 1.
   3. 2024-02..2026-05 (26 files): header on row 5, extra blank columns after Address.
   4. 2026-06..2026-11 (6 files): **no `After 11 pm` and no `Gaming` columns**; `Patron Capacity (if applicable)`.
+
+### Results of ingesting all 56 months (2026-12-21)
+- 1,332,379 silver rows, 32,668 distinct licence numbers, 56 snapshot months, 0 quarantined rows, 0 duplicate
+  (licence_num, snapshot_month) keys. Full run (bronze + silver, 4 workers): 82 s.
+- Missing months (publisher links dead): 2022-05, 2024-05, 2025-03.
+- Soft-rule rows: postcode `0`/malformed nulled in 18,449 rows, lat/lon outside Victoria in 18 rows,
+  suburb "[Not applicable] -" in 17,476 rows.

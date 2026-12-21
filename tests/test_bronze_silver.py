@@ -41,7 +41,7 @@ def test_silver_normalises_and_types(raw_old: Path, tmp_path: Path):
     write_silver("2022-01", tmp_path / "bronze", tmp_path / "silver", tmp_path / "q")
     s = pd.read_parquet(tmp_path / "silver/snapshot_month=2022-01/data.parquet")
     assert s["licence_num"].is_unique and "00012345" in set(s["licence_num"])
-    assert "FITZROY" not in set(s["suburb"]) and "Fitzroy" in set(s["suburb"])  # trimmed only
+    assert set(s["suburb"]) == {"BRUNSWICK", "FITZROY"}  # "  Fitzroy  " trimmed and upper-cased
     assert str(s["max_capacity"].dtype) == "Int64" and s["gaming"].eq(False).all()
 
 

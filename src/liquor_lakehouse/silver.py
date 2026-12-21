@@ -14,11 +14,29 @@ from pathlib import Path
 
 import pandas as pd
 
+from .bronze import verify_parquet
 from .schema import CANONICAL, map_columns
+from .standards import (
+    AFTER_11PM_CODES,
+    COUNCIL_RENAMES,
+    LATE_TRADING_HOURS,
+    SUBURB_PLACEHOLDERS,
+    canonical_category,
+    key,
+)
 
 VIC_LAT = (-39.3, -33.9)
 VIC_LON = (140.9, 150.1)
-SILVER_COLUMNS = (*CANONICAL, "dq_flags", "_snapshot_month", "_source_file", "_file_sha256")
+SILVER_COLUMNS = (
+    *CANONICAL,
+    "council_raw",
+    "trades_after_11pm",
+    "after_11pm_source",
+    "dq_flags",
+    "_snapshot_month",
+    "_source_file",
+    "_file_sha256",
+)
 _WS = re.compile(r"\s+")
 
 
@@ -69,6 +87,34 @@ def build_silver(bronze: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
     flags = _add(flags, cap_bad, "capacity_invalid")
     df["max_capacity"] = cap.mask(cap_bad).astype("Int64")
 
+    # standardisation (values only; unknown categories are kept and flagged, never silently dropped)
+    cat = df["category"].map(canonical_category, na_action="ignore")
+    unknown_cat = df["category"].notna() & cat.isna()
+    flags = _add(flags, unknown_cat, "category_unknown")
+    df["category"] = cat.where(~unknown_cat, df["category"]).astype("string")
+
+    df["suburb"] = df["suburb"].str.upper()
+    placeholder = df["suburb"].isin(SUBURB_PLACEHOLDERS)
+    flags = _add(flags, placeholder, "suburb_not_applicable")
+    df["suburb"] = df["suburb"].mask(placeholder)
+
+    df["council_raw"] = df["council"]
+    df["council"] = df["council"].str.upper().replace(COUNCIL_RENAMES)
+
+    # late-night flag: source code when present, else the trading-hours text (2026-06 onward)
+    code_flag = df["after_11pm"].map(AFTER_11PM_CODES, na_action="ignore")
+    unknown_code = df["after_11pm"].notna() & code_flag.isna()
+    flags = _add(flags, unknown_code, "after_11pm_unknown_code")
+    hours_flag = df["trading_hours"].map(lambda h: key(h) in LATE_TRADING_HOURS, na_action="ignore")
+    df["trades_after_11pm"] = code_flag.where(df["after_11pm"].notna(), hours_flag).astype(
+        "boolean"
+    )
+    df["after_11pm_source"] = (
+        pd.Series(pd.NA, index=df.index, dtype="string")
+        .mask(df["after_11pm"].notna(), "source_code")
+        .mask(df["after_11pm"].isna() & df["trading_hours"].notna(), "derived_from_trading_hours")
+    )
+
     df["gaming"] = df["gaming"].str.upper().map({"Y": True, "N": False}).astype("boolean")
     df["metro_regional"] = df["metro_regional"].str.title()
     df["dq_flags"] = flags.str.rstrip(";")
@@ -92,6 +138,7 @@ def _replace(df: pd.DataFrame, part: Path) -> None:
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     df.to_parquet(tmp / "data.parquet", index=False)
+    verify_parquet(tmp / "data.parquet", len(df))
     shutil.rmtree(part, ignore_errors=True)
     tmp.rename(part)
 

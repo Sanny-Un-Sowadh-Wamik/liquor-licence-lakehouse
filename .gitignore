@@ -8,3 +8,4 @@ __pycache__/
 spark-warehouse/
 metastore_db/
 .DS_Store
+.mypy_cache/

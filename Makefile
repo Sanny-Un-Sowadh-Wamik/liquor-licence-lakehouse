@@ -1,0 +1,16 @@
+# venv lives outside ~/Desktop: iCloud-synced folders made imports ~8x slower on the dev laptop
+export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/p01-liquor-lakehouse
+
+.PHONY: setup lint test typecheck fetch demo clean
+setup:
+	uv sync
+lint:
+	uv run ruff check src tests && uv run ruff format --check src tests
+typecheck:
+	uv run mypy src
+test:
+	uv run pytest -q
+fetch:  ## download raw monthly files listed in manifest/sources.csv (2 s between requests)
+uv run python -m liquor_lakehouse.download manifest/sources.csv data/raw manifest/downloads.csv
+clean:
+	rm -rf data/bronze data/silver data/gold .pytest_cache .ruff_cache

@@ -17,3 +17,15 @@
 - `content.vic.gov.au/robots.txt` (User-agent *): `Disallow: /`.
 - Result: automated download of the monthly files is disallowed for generic crawlers. Status: see DECISIONS.md ADR-001.
 - Link rot: 3 of 59 file URLs returned HTTP 404 on a HEAD request (2022-05, 2024-05, 2025-03). Not yet re-checked.
+
+### Download result (2026-12-21, after owner waived robots.txt for these files)
+- 56 of 59 files downloaded; SHA-256 and sizes in `manifest/downloads.csv`.
+- 3 months are NOT available: the publisher's own links return HTTP 404 (also re-checked on each month's
+  DataVic resource page, which lists the same dead URL): **2022-05, 2024-05, 2025-03**.
+  The pipeline treats these as missing snapshot months (data-quality alert, not a crash). Options: ask the
+  publisher, or find the files by hand. No URLs were guessed.
+- Four source layouts observed (header row offset and column names change; blank spacer columns):
+  1. 2022-01..2024-01 (23 files): header on row 4, 'Licence Num'... 'Gaming'.
+  2. 2022-03 (1 file, csv): `LicenceNum`, `LicenseeName`, `HoursAfter11pm`, `EGMVenue`, ... header row 1.
+  3. 2024-02..2026-05 (26 files): header on row 5, extra blank columns after Address.
+  4. 2026-06..2026-11 (6 files): **no `After 11 pm` and no `Gaming` columns**; `Patron Capacity (if applicable)`.

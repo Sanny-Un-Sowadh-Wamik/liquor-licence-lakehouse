@@ -46,3 +46,5 @@ ignore_missing_imports = true
 [tool.ruff.lint.per-file-ignores]
 "src/liquor_lakehouse/gold.py" = ["E501"]  # long SQL strings
 "src/liquor_lakehouse/contract.py" = ["E501"]  # long documentation strings
+"scripts/profile_field_changes.py" = ["E501", "E702", "E701", "E731"]  # exploratory printing script
+"scripts/build_manifest_from_html.py" = ["E501"]  # long regex

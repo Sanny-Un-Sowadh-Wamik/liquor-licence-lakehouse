@@ -4,6 +4,7 @@ Reads the HTML of the dataset landing page and its /historical tab (fetched
 politely, honouring robots.txt crawl-delay) and writes a CSV of
 resource_id, month_label, snapshot_month, url, format.
 """
+
 from __future__ import annotations
 
 import csv
@@ -12,7 +13,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ITEM = re.compile(r'<li class="resource-item" data-id="([^"]+)">(.*?)</li>\s*(?=<li class="resource-item"|\s*</ul>)', re.S)
+ITEM = re.compile(
+    r'<li class="resource-item" data-id="([^"]+)">(.*?)</li>\s*(?=<li class="resource-item"|\s*</ul>)',
+    re.S,
+)
 LABEL = re.compile(r"resource-summary.*?<p>\s*([A-Za-z]+ \d{4})", re.S)
 URL = re.compile(r'href="(https://[^"]+\.(?:xlsx|xls|csv))"')
 
@@ -34,8 +38,15 @@ def parse(html: str) -> list[dict]:
         if not (m and u):
             continue
         month = _month(m.group(1))
-        rows.append({"resource_id": rid, "month_label": m.group(1), "snapshot_month": month,
-                     "url": u.group(1), "format": u.group(1).rsplit(".", 1)[-1].lower()})
+        rows.append(
+            {
+                "resource_id": rid,
+                "month_label": m.group(1),
+                "snapshot_month": month,
+                "url": u.group(1),
+                "format": u.group(1).rsplit(".", 1)[-1].lower(),
+            }
+        )
     return rows
 
 
@@ -47,7 +58,8 @@ def main(paths: list[str], out: str) -> None:
     ordered = sorted(rows.values(), key=lambda r: r["snapshot_month"])
     with open(out, "w", newline="", encoding="utf8") as f:
         w = csv.DictWriter(f, fieldnames=list(ordered[0]))
-        w.writeheader(); w.writerows(ordered)
+        w.writeheader()
+        w.writerows(ordered)
     print(f"{len(ordered)} resources -> {out}")
 
 

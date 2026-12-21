@@ -5,7 +5,7 @@ export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/p01-liquor-lakehouse
 setup:
 	uv sync
 lint:
-	uv run ruff check src tests && uv run ruff format --check src tests
+	uv run ruff check src tests scripts && uv run ruff format --check src tests scripts
 typecheck:
 	uv run mypy src
 test:

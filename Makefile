@@ -1,7 +1,7 @@
 # venv lives outside ~/Desktop: iCloud-synced folders made imports ~8x slower on the dev laptop
 export UV_PROJECT_ENVIRONMENT ?= $(HOME)/.venvs/p01-liquor-lakehouse
 
-.PHONY: setup lint test typecheck fetch demo clean
+.PHONY: ingest setup lint test typecheck fetch demo clean
 setup:
 	uv sync
 lint:
@@ -14,3 +14,5 @@ fetch:  ## download raw monthly files listed in manifest/sources.csv (2 s betwee
 uv run python -m liquor_lakehouse.download manifest/sources.csv data/raw manifest/downloads.csv
 clean:
 	rm -rf data/bronze data/silver data/gold .pytest_cache .ruff_cache
+ingest:  ## make ingest MONTH=2022-01 (raw -> bronze -> silver)
+	PYTHONPATH=src uv run python -m liquor_lakehouse.pipeline ingest --month $(MONTH)

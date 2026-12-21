@@ -7,3 +7,4 @@ __pycache__/
 .pytest_cache/
 spark-warehouse/
 metastore_db/
+.DS_Store

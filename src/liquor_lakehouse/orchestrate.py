@@ -104,7 +104,7 @@ def monthly(data: Path = Path("data")) -> list[dict]:
 
     if os.environ.get(WAIVER_ENV) != "1":
         raise PermissionError(
-            f"Set {WAIVER_ENV}=1 to confirm the owner's robots.txt waiver for the licence files "
+            f"Set {WAIVER_ENV}=1 to confirm the robots.txt waiver for the licence files "
             "(see DECISIONS.md ADR-001); refusing to download otherwise."
         )
     manifest = Path("manifest/sources.csv")

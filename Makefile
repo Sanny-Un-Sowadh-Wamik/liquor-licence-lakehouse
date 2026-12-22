@@ -55,7 +55,7 @@ backfill:  ## make backfill FROM=2022-01 TO=2026-11
 monthly:  ## discover + fetch + process new months (needs P01_ALLOW_ROBOTS_DISALLOWED_FILES=1)
 	PYTHONPATH=src uv run python -m liquor_lakehouse.orchestrate monthly
 
-docs:  ## regenerate README results, RESULTS.md and RESUME_BULLETS.md from the JSON outputs
+docs:  ## regenerate README results and RESULTS.md from the JSON outputs
 	PYTHONPATH=src uv run python scripts/render_docs.py
 
 terraform-validate:  ## needs a terraform binary on PATH

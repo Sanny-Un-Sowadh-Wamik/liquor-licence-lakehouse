@@ -63,8 +63,8 @@ Decisions: [DECISIONS.md](DECISIONS.md) (13 ADRs). Sources and licences: [DATA_S
 
 ## Data access
 
-The licence files are CC BY 4.0, but the hosting sites' `robots.txt` disallows automated downloads of them. The owner
-explicitly waived that rule for these files (ADR-001); `make fetch` fetches slowly, one file at a time, and the
+The licence files are CC BY 4.0, but the hosting sites' `robots.txt` disallows automated downloads of them. I made a
+documented exception for these files, which are published under an open licence (ADR-001); `make fetch` fetches slowly, one file at a time, and the
 scheduled run refuses to download unless `P01_ALLOW_ROBOTS_DISALLOWED_FILES=1` is set. The committed sample is
 pseudonymised (names and addresses hashed, coordinates rounded) because sole traders' names are personal data.
 

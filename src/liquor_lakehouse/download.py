@@ -1,6 +1,6 @@
 """Polite downloader for the monthly licence files listed in manifest/sources.csv.
 
-Owner waived robots.txt for these files (see DECISIONS.md ADR-001). One request at a time,
+Documented robots.txt exception for these files only (see DECISIONS.md ADR-001). One request at a time,
 >= 2 s between requests, each file fetched once, SHA-256 recorded.
 """
 

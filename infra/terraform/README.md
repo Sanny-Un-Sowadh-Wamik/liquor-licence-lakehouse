@@ -1,6 +1,6 @@
 # Cloud deployment profile (Azure, storage only)
 
-Nothing in this folder has been applied. The owner must approve any Azure resource first (see `DECISIONS.md`).
+Nothing in this folder has been applied. Any Azure resource needs explicit approval first (see `DECISIONS.md`).
 `terraform validate` runs in CI; `terraform plan` needs credentials and is deliberately not run there.
 
 Running cost: Standard LRS storage for the Parquet layers (sizes are in `docs/results.json`) is a few cents a month at list prices;

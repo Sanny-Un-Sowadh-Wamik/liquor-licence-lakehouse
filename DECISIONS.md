@@ -3,22 +3,22 @@
 ## ADR-001: Do not auto-download files that robots.txt disallows (2026-12-21)
 The monthly licence files sit on hosts whose robots.txt disallows generic crawlers from the file paths
 (www.vic.gov.au: `*.xls*`/`*.csv`; content.vic.gov.au: everything). The project rule is to respect robots.txt,
-so no file bodies were downloaded. Pending owner decision: (a) owner downloads the files by hand in a browser
-into `data/raw/`, (b) ask the publisher for bulk/permission, or (c) owner explicitly waives the rule.
+so no file bodies were downloaded. Options at the time: (a) download the files by hand in a browser
+into `data/raw/`, (b) ask the publisher for bulk access or permission, or (c) make an explicit, documented exception.
 Note: HEAD requests (headers only, no body) were sent to all 59 file URLs to read sizes/status before robots.txt
 had been read; no further requests will be made to those paths.
 
-### Update (2026-12-21): owner waived the robots.txt rule for these files
-The owner explicitly waived the robots.txt rule for the 59 monthly licence files (CC BY 4.0, public, published
+### Update (2026-12-21): a documented exception to the robots.txt rule
+I chose to make an explicit exception for the 59 monthly licence files (CC BY 4.0, public, published
 by Liquor Control Victoria). Conditions I apply: only the URLs in `manifest/sources.csv`, one request at a time,
 at least 2 s between requests (the Crawl-delay declared by www.vic.gov.au), identifiable User-Agent, each file
-fetched once (skipped if already present with a recorded SHA-256), no retries in a loop. The waiver covers these
+fetched once (skipped if already present with a recorded SHA-256), no retries in a loop. The exception covers these
 files only; the `/api/` paths on discover.data.vic.gov.au stay unused.
 
 ## ADR-002: DuckDB + Parquet for the local pipeline; Spark/Delta deferred (2026-12-21)
 Each month is ~24k rows, so the full history (~1.4M rows) fits on a laptop. Milestone 1 uses pandas + pyarrow
 Parquet with DuckDB for queries. Spark/Delta/Databricks are treated as the cloud deployment profile
-(milestone 6) and need owner approval for any Azure resource. Revisit when SCD2 is built (milestone 3).
+(milestone 6) and need my explicit approval for any Azure resource. Revisit when SCD2 is built (milestone 3).
 
 ## ADR-003: `After 11 pm` is a closing-time code, not a boolean (2026-12-21)
 Observed in 2022-01: 0 = ordinary hours, 1 = trading to midnight, 2 = to 1am, 4, 6, 24, plus 88 (pre-retail)

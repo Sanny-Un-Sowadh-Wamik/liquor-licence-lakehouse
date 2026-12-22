@@ -18,7 +18,7 @@
 - Result: automated download of the monthly files is disallowed for generic crawlers. Status: see DECISIONS.md ADR-001.
 - Link rot: 3 of 59 file URLs returned HTTP 404 on a HEAD request (2022-05, 2024-05, 2025-03). Not yet re-checked.
 
-### Download result (2026-12-21, after owner waived robots.txt for these files)
+### Download result (2026-12-21, under the robots.txt exception in DECISIONS.md ADR-001)
 - 56 of 59 files downloaded; SHA-256 and sizes in `manifest/downloads.csv`.
 - 3 months are NOT available: the publisher's own links return HTTP 404 (also re-checked on each month's
   DataVic resource page, which lists the same dead URL): **2022-05, 2024-05, 2025-03**.

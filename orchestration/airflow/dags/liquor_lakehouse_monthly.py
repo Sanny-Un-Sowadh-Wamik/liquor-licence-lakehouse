@@ -1,12 +1,14 @@
-"""Airflow DAG for the monthly licence lakehouse run. Not executed in CI: Airflow is not installed there.
+"""Airflow DAG for the monthly licence lakehouse run.
 
-Same task graph as `python -m liquor_lakehouse.orchestrate monthly`. The publisher posts each month's file
-in the first ~10 days of the next month, so the DAG runs on the 10th. `catchup=True` with
+Not executed in CI, because Airflow is not installed there. It has the same task graph as
+`python -m liquor_lakehouse.orchestrate monthly`. The publisher posts each month's file in the
+first ~10 days of the next month, so the DAG runs on the 10th. `catchup=True` with
 `max_active_runs=1` gives a backfill:
 
     airflow dags backfill -s 2022-02-01 -e 2026-12-01 liquor_lakehouse_monthly
 
-Downloading needs P01_ALLOW_ROBOTS_DISALLOWED_FILES=1 in the worker's environment (DECISIONS.md ADR-001).
+Downloading needs P01_ALLOW_ROBOTS_DISALLOWED_FILES=1 in the worker's environment
+(DECISIONS.md ADR-001).
 """
 
 from __future__ import annotations
